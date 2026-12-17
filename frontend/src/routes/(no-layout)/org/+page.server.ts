@@ -96,13 +96,14 @@ export const actions: Actions = {
       );
 
       const { access_token, refresh_token } = response.data;
+      const secureCookies = new URL(request.url).protocol === 'https:';
 
       // Update cookies with new tokens that have org context embedded
       cookies.set('jwt_access', access_token, {
         path: '/',
         httpOnly: true,
         sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
+        secure: secureCookies,
         maxAge: 60 * 60 * 24 // 1 day
       });
 
@@ -110,7 +111,7 @@ export const actions: Actions = {
         path: '/',
         httpOnly: true,
         sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
+        secure: secureCookies,
         maxAge: 60 * 60 * 24 * 365 // 1 year
       });
 
