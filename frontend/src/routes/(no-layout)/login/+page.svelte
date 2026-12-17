@@ -23,8 +23,16 @@
   const handleMagicLink: SubmitFunction<Record<string, unknown>, { error?: string }> = () => {
     isSendingLink = true;
     magicLinkError = '';
-    return async ({ result }) => {
+    return async ({ result, update }) => {
       isSendingLink = false;
+      // `use:enhance` does not apply redirect results when a custom callback
+      // is supplied. The development sign-in action redirects after issuing
+      // tokens, so explicitly apply the redirect here.
+      if (result?.type === 'redirect') {
+        await update();
+        return;
+      }
+
       if (result?.type === 'success') {
         magicLinkSent = true;
       } else if (result?.type === 'failure') {
