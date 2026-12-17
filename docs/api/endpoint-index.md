@@ -119,30 +119,6 @@ Interactive versions of the same schema are served by a running backend at
 | `/api/cases/{id}/unmerge/` | POST |
 | `/api/cases/{id}/watch/` | DELETE, POST |
 | `/api/cases/{id}/watchers/` | GET |
-| `/api/catalog/attribute-options/{id}/` | DELETE, PATCH |
-| `/api/catalog/attributes/` | GET, POST |
-| `/api/catalog/attributes/{id}/` | DELETE, PATCH |
-| `/api/catalog/attributes/{id}/options/` | POST |
-| `/api/catalog/categories/` | GET, POST |
-| `/api/catalog/categories/{id}/` | DELETE, PATCH |
-| `/api/catalog/categories/{id}/attributes/` | POST |
-| `/api/catalog/category-attributes/{id}/` | DELETE, PATCH |
-| `/api/catalog/channels/` | GET, POST |
-| `/api/catalog/channels/{id}/` | DELETE, PATCH |
-| `/api/catalog/import/runs/` | GET, POST |
-| `/api/catalog/import/runs/{id}/` | GET |
-| `/api/catalog/import/runs/{id}/import/` | POST |
-| `/api/catalog/import/sources/` | GET |
-| `/api/catalog/listing-variants/{id}/` | DELETE, PATCH |
-| `/api/catalog/listings/` | GET, POST |
-| `/api/catalog/listings/{id}/` | DELETE, PATCH |
-| `/api/catalog/listings/{id}/variants/` | POST |
-| `/api/catalog/products/` | GET, POST |
-| `/api/catalog/products/{id}/` | DELETE, GET, PATCH |
-| `/api/catalog/products/{id}/variants/` | POST |
-| `/api/catalog/sizes/` | GET |
-| `/api/catalog/variants/` | GET |
-| `/api/catalog/variants/{id}/` | DELETE, GET, PATCH |
 | `/api/contacts/` | GET, POST |
 | `/api/contacts/attachment/{id}/` | DELETE |
 | `/api/contacts/comment/{id}/` | DELETE, PATCH, PUT |
@@ -161,27 +137,6 @@ Interactive versions of the same schema are served by a running backend at
 | `/api/documents/` | GET, POST |
 | `/api/documents/{id}/` | DELETE, GET, PATCH, PUT |
 | `/api/documents/{id}/download/` | GET |
-| `/api/fulfillment/channels/` | GET, POST |
-| `/api/fulfillment/channels/{id}/` | DELETE, GET, PATCH |
-| `/api/fulfillment/delivery-options/` | GET, POST |
-| `/api/fulfillment/delivery-options/{id}/` | DELETE, GET, PATCH |
-| `/api/fulfillment/delivery-options/{id}/days/` | GET, POST |
-| `/api/fulfillment/delivery-options/{id}/days/{day_pk}/` | DELETE |
-| `/api/fulfillment/dispatch-orders/` | GET, POST |
-| `/api/fulfillment/dispatch-orders/manual/` | POST |
-| `/api/fulfillment/dispatch-orders/{id}/` | DELETE, GET |
-| `/api/fulfillment/dispatch-orders/{id}/close/` | POST |
-| `/api/fulfillment/dispatch-plan/` | GET |
-| `/api/fulfillment/packaging-orders/{id}/complete/` | POST |
-| `/api/fulfillment/preparation-orders/{id}/complete/` | POST |
-| `/api/fulfillment/queue-assignments/` | GET, POST |
-| `/api/fulfillment/queue-assignments/{id}/` | DELETE, PATCH |
-| `/api/fulfillment/queues/` | GET |
-| `/api/fulfillment/queues/delivery/` | GET |
-| `/api/fulfillment/queues/packaging/` | GET |
-| `/api/fulfillment/queues/preparation/` | GET |
-| `/api/fulfillment/sales/` | GET, POST |
-| `/api/fulfillment/sales/{id}/` | GET |
 | `/api/interactions/` | GET, POST |
 | `/api/interactions/{id}/` | DELETE, PATCH |
 | `/api/invoices/` | GET, POST |

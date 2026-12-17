@@ -28,21 +28,7 @@ which is exactly why they're written down here with the file and line that makes
 - **Invoice** (`backend/invoices/models.py`): billing, alongside `Estimate`, `RecurringInvoice`,
   `Product`, `Payment`, and `InvoiceTemplate` in the same app. This app also owns the anonymous
   client-portal views (see [Multi-tenancy and RLS](multi-tenancy-and-rls.md#portal-tokens)).
-- **Catalog** (`backend/catalog/models.py`): products with variants, shared attributes, sales
-  channels (online channels and physical stores) and the listings online channels publish. A
-  variant is an `invoices.Product` linked to a `CatalogProduct`, so line items price variants with
-  no change. `Invoice.sales_channel` and `Order.sales_channel` record the channel a sale came
-  through; the account stays the customer. See [Product catalog](catalog.md).
 - **Order** (`backend/orders/models.py`), `Order`/`OrderLineItem`.
-- **Order** (`backend/orders/models.py`), `Order`/`OrderLineItem`, plus `ChannelListing`,
-  `WorkOrder` (preparation, packaging and return inspection), `ChannelPreference`, `ImportRun` and
-  `ImportRunEntry` for sales imported from online channels (see
-  [Online channel orders](../features/channel-orders.md)).
-- **Sale** (`backend/fulfillment/models.py`): the fulfilment side of one order, its shared catalog
-  channel and committed delivery time, with its `PreparationOrder`s and one `PackagingOrder`. A packed sale
-  rides a `DispatchOrder` (one run of a `DeliveryOption`) through a `DispatchOrderItem`.
-  `QueueAssignment` gives teams their order types.
-  See [Fulfillment](#fulfillment).
 - **Interaction** (`backend/interactions/models.py`): a call, meeting, email, WhatsApp message or
   SMS logged on a record, or an enquiry a lead made. It links to any of a lead, contact, account,
   deal and ticket, and `home` names the one it was logged on, whose visibility alone decides who
@@ -83,62 +69,6 @@ deliberately which of the two it means, rather than assuming they're always in s
 `Opportunity.account` is a nullable FK to `Account`; `Opportunity.contacts` is a many-to-many to
 `Contact`. `Case.account` is a required-in-practice (blank/null allowed, but `on_delete=CASCADE`)
 FK to `Account`, and `Case.contacts` is a many-to-many to `Contact`.
-
-## Fulfillment
-
-`backend/fulfillment/` takes a sale from paid to dispatched for a store that sells through several
-channels. Orders and fulfillment share `catalog.SalesChannel`, so the imported order, invoice and
-fulfillment sale refer to the same channel identity. Fulfillment links to `orders.Order` through
-`Sale.order` and to `OrderLineItem` through `PreparationOrder.line_item`; the reverse accessors (`order.sale`,
-`order_line_item.preparation_orders`) change no table.
-
-```
-  orders.Order ◄──1:1── Sale ──► catalog.SalesChannel (late penalty)
-                       │
-                       ├──── PreparationOrder (0..n) ──► orders.OrderLineItem (optional)
-                       ├──── PackagingOrder (1)
-                       └──── DispatchOrderItem (0..1) ──► DispatchOrder ──► DeliveryOption
-                                                        (one run)          │
-                                                                           └── DeliveryOptionDay (0..n)
-```
-
-- **`DeliveryOption`** is configuration, written by admins. Its channel points to the shared
-  `catalog.SalesChannel`.
-- **`Sale`** carries the committed delivery time. Its channel also points to the same
-  `catalog.SalesChannel` recorded on an order.
-- **`PreparationOrder`** and **`PackagingOrder`** are minimal placeholders. Nothing in the codebase
-  had them, and dispatch needs to know when a sale is packed, so this app defines just enough: a
-  status and a completion time, packing refused while a preparation is pending. They are expected
-  to be reconciled with the fuller versions at the merge. The seam is narrow: dispatch reads only
-  "packaging order completed" (`services.ready_sales`), the queues read statuses
-  (`queues.work_queue`), and every change of state goes through `services.complete_preparation`
-  and `services.complete_packaging`, so a replacement has two functions and two queries to honour.
-- **Inspection** (returned products reviewed before they go back into inventory) is an order type
-  without a model here: the returns project owns the orders and their queue. The type exists so a
-  team can be assigned to it, and that project checks access with
-  `fulfillment.access.may(profile, "INSPECTION", level)`.
-- **`QueueAssignment`** gives a `common.Teams` team `VIEW`, `HANDLE` or (delivery only) `CLOSE`
-  on one of the four order types. It reuses the org's existing teams rather than adding a group
-  model, and every rule reading it lives in `fulfillment/access.py`. A queue belongs to its type,
-  not to a team: everyone with access to the type shares it.
-- **Workdays** belong to each `DeliveryOption`: its weekly opening times (`monday_opens` to
-  `sunday_opens`) and its **`DeliveryOptionDay`** rows, dated free days and extra working days. A
-  new option may copy the org's `business_hours.BusinessCalendar` once, at creation
-  (`services.import_business_hours`); planning never reads the business calendar, so the two
-  evolve independently.
-- **`DispatchOrder`** is one run of one option (unique per option and departure time), and
-  **`DispatchOrderItem`** puts one sale on it (a sale is on at most one). Its `mode` says who
-  decided it: `AUTO` orders are written only by `services.create_dispatch_orders`, which
-  recalculates from the current values on demand; `MANUAL` and `HYBRID` orders by
-  `services.create_manual_dispatch_order`, and a recalculation keeps their sales and run.
-  `services.release_dispatch_order` undoes an open one and `services.close_dispatch_order` fixes
-  the actual figures. All take a per-org advisory lock, so no two of them interleave.
-- **The plan** is `fulfillment/planner.py`, pure Python with no ORM, so its rules are tested on
-  their own; the services translate rows in and out of it. The rules are in
-  [Dispatch](../features/dispatch.md).
-
-All fulfillment tables are org-scoped `BaseOrgModel`s under RLS (`fulfillment/0002_enable_rls.py`).
-The shared sales channel is `catalog_sales_channel`, under Catalog's RLS policy.
 
 ## Conventions
 
