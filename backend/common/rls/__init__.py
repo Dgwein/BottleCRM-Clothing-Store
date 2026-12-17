@@ -100,9 +100,42 @@ ORG_SCOPED_TABLES = [
     "recurring_invoice_line_item",
     # Products
     "product",
-    # Orders
+    # Products
+    "product",
+    # Catalog: products with variants, attributes and platform listings,
+    # stamped by catalog/0002.
+    "catalog_sales_channel",
+    "catalog_category",
+    "catalog_attribute",
+    "catalog_attribute_option",
+    "catalog_category_attribute",
+    "catalog_channel_attribute",
+    "catalog_product",
+    "catalog_attribute_value",
+    "catalog_listing",
+    "catalog_listing_variant",
+    "catalog_import_run",
+    "catalog_import_file",
+    # Orders, plus the channel sales tables that orders/0006 stamps.
+
     "orders",
     "order_line_item",
+    "order_channel_listing",
+    "order_work_order",
+    "order_import_run",
+    "order_import_run_entry",
+    # Fulfilment of orders: delivery options and their days, sales
+    # and their preparation, packaging and dispatch orders, and which teams
+    # handle each order type, stamped by fulfillment/0002. Sales channels are
+    # catalog-owned and use `catalog_sales_channel` above.
+    "delivery_option",
+    "delivery_option_day",
+    "sale",
+    "preparation_order",
+    "packaging_order",
+    "dispatch_order",
+    "dispatch_order_item",
+    "queue_assignment",
     #
     # `security_audit_log` is deliberately NOT here. It is a platform-level
     # ledger, not tenant data: its `org` is `null=True` because the events it

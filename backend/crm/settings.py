@@ -55,7 +55,8 @@ ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(","
 
 INSTALLED_APPS = [
     "django.contrib.auth",
-    "django.contrib.admin",
+    # django.contrib.admin, with the organization-scoped site as admin.site.
+    "common.admin_site.CRMAdminConfig",
     "django.contrib.contenttypes",
     "django.contrib.messages",
     "django.contrib.sessions",
@@ -77,7 +78,9 @@ INSTALLED_APPS = [
     "opportunity",
     "tasks",
     "invoices",
+    "catalog",
     "orders",
+    "fulfillment",
     "business_hours",
     "macros",
     "webforms",
@@ -194,6 +197,20 @@ if DB_POOL_ENABLED:
     }
 
 
+# Optional: the connection the Django admin's whole-instance mode reads and
+# writes through. Its role must bypass row-level security; without it, instance
+# mode is offered only where the default role already does (development). See
+# common/admin_scope.py and docs/self-hosting/postgresql-and-rls.md.
+if os.environ.get("ADMIN_DBUSER"):
+    DATABASES["admin_instance"] = {
+        **DATABASES["default"],
+        "USER": os.environ["ADMIN_DBUSER"],
+        "PASSWORD": os.environ.get("ADMIN_DBPASSWORD", ""),
+        "TEST": {"MIRROR": "default"},
+    }
+    DATABASE_ROUTERS = ["crm.db_router.AdminInstanceRouter"]
+
+
 # Password validation
 # https://docs.djangoproject.com/en/1.10/ref/settings/#auth-password-validators
 
@@ -265,6 +282,9 @@ if _email_backend == "django.core.mail.backends.smtp.EmailBackend":
 
 AUTH_USER_MODEL = "common.User"
 
+# Optional shortcut for logging into explicitly allowlisted accounts while
+# developing without an email provider. The auth view also requires DEBUG and
+# ENV_TYPE=dev before it will issue tokens this way.
 MAGIC_LINK_DEV_BYPASS = (
     os.environ.get("MAGIC_LINK_DEV_BYPASS", "false").lower() == "true"
 )
@@ -593,6 +613,9 @@ SPECTACULAR_SETTINGS = {
         "InvoiceStatusEnum": "invoices.models.INVOICE_STATUS",
         "ContactFormStatusEnum": "common.models.ContactFormSubmission.STATUS_CHOICES",
         "LeadStatusEnum": "common.utils.LEAD_STATUS",
+        "ListingStatusEnum": "catalog.models.Listing.STATUSES",
+        "SalesChannelKindEnum": "catalog.models.SalesChannel.KINDS",
+        "ImportRunStatusEnum": "catalog.models.ImportRun.STATUSES",
     },
 }
 

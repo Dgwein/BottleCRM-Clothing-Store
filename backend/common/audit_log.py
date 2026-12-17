@@ -109,6 +109,7 @@ class SecurityAuditLog(BaseModel):
         ("APP_INSTALLED", "App Installed"),
         ("APP_UPGRADED", "App Updated"),
         ("APP_REMOVED", "App Removed"),
+        ("ORG_DELETED", "Organization Deleted"),
     )
 
     event_type = models.CharField(max_length=50, choices=EVENT_TYPES, db_index=True)
@@ -282,6 +283,32 @@ class AuditLogger:
             request=request,
         )
 
+    def admin_scope_changed(
+        self, user, from_org, to_org, from_instance=False, request=None
+    ):
+        """Log a Django admin session choosing its organization, or the
+        whole instance (`to_org` None). See `common.admin_scope`."""
+
+        def label(org, instance):
+            return org.name if org else ("the whole instance" if instance else "none")
+
+        self._log(
+            "ORG_SWITCH",
+            user=user,
+            org=to_org,
+            description=(
+                f"Admin switched from {label(from_org, from_instance)} to "
+                f"{label(to_org, to_org is None)}"
+            ),
+            metadata={
+                "admin": True,
+                "from_org_id": str(from_org.id) if from_org else None,
+                "to_org_id": str(to_org.id) if to_org else None,
+                "instance": to_org is None,
+            },
+            request=request,
+        )
+
     def token_refresh(self, user, org, request=None):
         """Log token refresh."""
         self._log(
@@ -359,6 +386,25 @@ class AuditLogger:
             org=org,
             description=f"Membership revoked by {revoked_by.email if revoked_by else 'system'}",
             metadata={"revoked_by": str(revoked_by.id) if revoked_by else None},
+            request=request,
+        )
+
+    def org_deleted(self, user, org_id, name, sales, deals, request=None):
+        """Log an organization's deletion. The row outlives the org (its `org`
+        is cleared), so the id and name are kept in the metadata, with the
+        sales and deals that went with it."""
+        gone = ", ".join(f"{count} {label}" for label, count in [*sales, *deals])
+        self._log(
+            "ORG_DELETED",
+            user=user,
+            description=f"Deleted organization {name}"
+            + (f" with {gone}" if gone else ""),
+            metadata={
+                "org_id": str(org_id),
+                "org_name": name,
+                "sales": {label: count for label, count in sales},
+                "deals": sum(count for _, count in deals),
+            },
             request=request,
         )
 

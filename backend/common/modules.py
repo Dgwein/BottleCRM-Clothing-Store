@@ -312,6 +312,9 @@ NAMESPACE_MODULES: dict[str, Requires] = {
     "api_time_entries": Requires(("timesheet",), any_of=("tickets", "projects")),
     "api_projects": Requires(("projects",)),
     "api_invoices": Requires(("invoices",)),
+    # Catalog variants are the products invoices and deals price, so the
+    # catalog is there whenever the products are (api/invoices/products/).
+    "api_catalog": Requires(any_of=("invoices", "deals")),
     "public_help": Requires(("knowledge_base",)),
     "public_invoices": Requires(("invoices",)),
     "public_leads": Requires(("leads",)),
@@ -322,6 +325,7 @@ NAMESPACE_MODULES: dict[str, Requires] = {
     "api_automation": CORE,
     # Each request is checked against its record's module in the view.
     "api_interactions": CORE,
+    "api_fulfillment": CORE,
     "public_webforms": CORE,
 }
 
