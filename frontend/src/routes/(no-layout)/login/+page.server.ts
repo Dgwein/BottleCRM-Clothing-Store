@@ -38,10 +38,10 @@ const COOKIE_OPTIONS = {
  * @param maxAge Cookie max age in seconds
  * @returns Cookie options with secure flag for production
  */
-function getCookieOptions(maxAge: number): object {
+function getCookieOptions(maxAge: number, secure = env.NODE_ENV === 'production'): object {
   return {
     ...COOKIE_OPTIONS,
-    secure: env.NODE_ENV === 'production',
+    secure,
     maxAge
   };
 }
@@ -244,12 +244,14 @@ export const actions: Actions = {
       cookies.set(
         'jwt_access',
         devLogin.access_token,
-        getCookieOptions(60 * 60 * 24)
+        // The allowlisted development sign-in is used by the private LAN
+        // deployment over HTTP; Secure cookies would be discarded there.
+        getCookieOptions(60 * 60 * 24, false)
       );
       cookies.set(
         'jwt_refresh',
         devLogin.refresh_token,
-        getCookieOptions(60 * 60 * 24 * 365)
+        getCookieOptions(60 * 60 * 24 * 365, false)
       );
       redirect(303, '/org');
     }
