@@ -127,7 +127,8 @@ start() {
   "$PYTHON" manage.py collectstatic --noinput
   start_process backend "$ROOT/backend" "$GUNICORN" crm.wsgi:application --bind 127.0.0.1:8000 --workers 2 --threads 4 --timeout 60
   start_process worker "$ROOT/backend" "$CELERY" -A crm worker --loglevel=INFO --concurrency=2
-  start_process beat "$ROOT/backend" "$CELERY" -A crm beat --loglevel=INFO --pidfile "$RUN_DIR/celerybeat-internal.pid"
+  start_process beat "$ROOT/backend" "$CELERY" -A crm beat --loglevel=INFO \
+    --pidfile "$RUN_DIR/celerybeat-internal.pid" --schedule "$RUN_DIR/celerybeat-schedule.db"
   start_process frontend "$ROOT/frontend" env HOST=127.0.0.1 PORT=5181 NODE_ENV=production PUBLIC_DJANGO_API_URL=http://localhost:8000 "$NODE" "$FRONTEND_BUILD"
 }
 
