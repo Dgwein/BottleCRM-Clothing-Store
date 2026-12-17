@@ -8,7 +8,7 @@
 > and history.
 >
 > **For design tokens, [`../DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md) is
-> authoritative.** It is the file the workspace `CLAUDE.md` points at, and the
+> authoritative.** It is the mobile app's source of truth, and the
 > one to change when a colour or spacing value changes.
 
 ---

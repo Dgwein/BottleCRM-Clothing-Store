@@ -24,7 +24,7 @@
    * enforce the same constraints server-side: required fields, the amount
    * being positive, the account belonging to this org, because curl, the
    * mobile client and a stale build all reach the API without passing
-   * through this file. See CLAUDE.md, "API Validation & Authorization".
+   * through this file. See the API validation and authorization rules.
    *
    * Note what is NOT on this form: org, created_by, assigned-by. Those are
    * server-derived. If they ever appear in a request body, the serializer

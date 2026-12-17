@@ -39,10 +39,6 @@ itself, so they aren't in the table below:
   own. See [Production deployment](../self-hosting/production-deploy.md#required-settings) and
   [Security hardening](../self-hosting/security-hardening.md#secrets) for what `ENV_TYPE=prod`
   actually requires and why it shouldn't be set casually.
-- **`BCRM_MCP_ENABLED`** and **`BCRM_BASE_URL`** are no longer read anywhere. They gated the
-  MCP server that used to be mounted at `/mcp`, which has been removed in favour of the REST API.
-  Both are safe to delete from an existing deployment's environment. See
-  [AI agents](../integrations/ai-agents.md) for how an agent connects now.
 
 ## Reference
 

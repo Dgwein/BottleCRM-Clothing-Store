@@ -438,7 +438,7 @@ class OpportunityCreateSerializer(serializers.ModelSerializer):
 
         Kept as a serializer rule rather than wired into `save()` so the client
         gets a 400 naming the field instead of a 500 out of the database, per
-        the API Validation rules in CLAUDE.md.
+        the API validation rules.
         """
         stage = self._resolve_stage(data)
         kind = stage.kind if stage else None

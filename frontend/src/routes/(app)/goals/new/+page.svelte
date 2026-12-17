@@ -22,8 +22,7 @@
    * this page shows. The serializer enforces the same constraints server-side:
    * a positive target, an end after the start, and (the one that matters) an
    * assignee or team that belongs to *this* org, because curl and the mobile
-   * client reach the API without passing through this file. See CLAUDE.md,
-   * "API Validation & Authorization".
+   * client reach the API without passing through this file. See the API validation and authorization rules.
    *
    * Note what is NOT on this form: org and created_by. Those are server-derived
    * from the session; if they ever appeared in a body the serializer would have

@@ -1,7 +1,7 @@
 # Authentication
 
 BottleCRM has three separate credential types, a short-lived JWT for interactive clients, a
-personal access token for agents and scripts, and a per-org API key for server-to-server
+personal access token for integrations and scripts, and a per-org API key for server-to-server
 integrations, and this page describes how each one proves identity and how the server decides
 what it's allowed to do. The rule underneath all three is the same one stated in
 [Multi-tenancy and RLS](multi-tenancy-and-rls.md): identity, org, and role are facts the server
@@ -143,7 +143,7 @@ one transaction for the same reason the refresh endpoint's does.
 ## Personal access tokens
 
 Personal access tokens (`bcrm_pat_…`, `PersonalAccessToken` in `backend/common/models.py`) are
-for agents and scripts that need to authenticate as a
+for integrations and scripts that need to authenticate as a
 specific user without going through the JWT/OAuth flow on every call. A token is generated once
 (`PersonalAccessToken.generate(profile, name, ...)`), shown to the caller exactly once, and stored
 only as a SHA-256 hash (`token_hash`); the plaintext is not recoverable from the database

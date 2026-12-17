@@ -321,7 +321,7 @@ class SomeService {
 4. **Local Storage**: Critical data cached in SharedPreferences
 5. **Error Handling**: Service level → UI feedback → User notification
 
-For detailed architectural guidelines, see [CLAUDE.md](CLAUDE.md) and [.github/copilot-instructions.md](.github/copilot-instructions.md).
+For detailed architectural guidance, see [Mobile documentation](docs/README.md) and the [design system](DESIGN_SYSTEM.md).
 
 ## ⚙️ Configuration
 
@@ -561,7 +561,7 @@ SOFTWARE.
 
 ## 🌟 Support
 
-- ** Documentation**: [CLAUDE.md](CLAUDE.md) for detailed architecture information
+- **Documentation**: [Mobile documentation](docs/README.md) for detailed architecture information
 - **🐛 Issues**: [GitHub Issues](https://github.com/your-username/bottlecrm_mobile_v2/issues) for bug reports
 - **💬 Discussions**: [GitHub Discussions](https://github.com/your-username/bottlecrm_mobile_v2/discussions) for questions
 - **🔥 Firebase Setup**: [FIREBASE_SETUP.md](FIREBASE_SETUP.md) for Firebase configuration

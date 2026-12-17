@@ -3,8 +3,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// `mobile/CLAUDE.md` forbids keeping tokens in `SharedPreferences` by name,
-/// and both JWTs sat there until now. These tests pin the two halves of the
+/// Both JWTs previously lived there. These tests pin the two halves of the
 /// fix: new tokens go to secure storage, and tokens an older build already
 /// wrote are moved out of the readable file rather than merely shadowed.
 void main() {

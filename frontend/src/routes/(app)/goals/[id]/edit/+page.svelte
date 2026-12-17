@@ -20,7 +20,7 @@
    *
    * VALIDATION HERE IS A UX HINT. The serializer enforces every rule server-side
    *: a positive target, an end after the start, and an assignee/team in *this*
-   * org. See CLAUDE.md, "API Validation & Authorization".
+   * org. See the API validation and authorization rules.
    */
   let form = $state(
     untrack(() => {

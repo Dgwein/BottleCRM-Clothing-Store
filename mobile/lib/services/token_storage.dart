@@ -4,8 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Where the JWTs live.
 ///
-/// `mobile/CLAUDE.md` forbids putting tokens in `SharedPreferences` by name,
-/// and until now that is exactly where both of them sat. On Android
+/// Tokens previously lived in `SharedPreferences`. On Android
 /// `SharedPreferences` is a plain XML file in the app's data directory:
 /// readable on a rooted device, and pullable through `adb backup` on any build
 /// that has not turned backups off. A refresh token read out of it is good for

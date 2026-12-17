@@ -15,9 +15,9 @@
    * VALIDATION HERE IS A UX HINT, NOT A RULE. The serializer requires a title
    * and a file, rejects a duplicate title within the org, and re-scopes every
    * share to the caller's org. Curl and the mobile client reach the API
-   * without passing through this page. See CLAUDE.md, "API Validation &
-   * Authorization". Note what is NOT on this form: org and created_by, both
-   * server-derived from the session.
+   * without passing through this page. See the API validation and authorization
+   * rules. Note what is NOT on this form: org and created_by, both server-derived
+   * from the session.
    *
    * The share pickers only list people and teams in this org because that is
    * all the options endpoint returns; the view enforces the same boundary when

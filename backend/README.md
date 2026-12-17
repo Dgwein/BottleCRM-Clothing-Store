@@ -14,7 +14,7 @@ calendar feed, support tickets with email-to-ticket, solutions, approvals, escal
 CSAT surveys, a public help center and a customer portal, invoices, estimates,
 recurring invoices, products, orders, business hours and holiday calendars for SLA
 timing, saved-reply macros, embeddable web forms, outbound webhooks, and personal
-access tokens for API and agent access. Every app is listed below.
+access tokens for API integrations. Every app is listed below.
 
 **Multi-tenancy is enforced in the database, not just the ORM.** Tenant isolation
 uses PostgreSQL row-level security keyed on the organization claim in the JWT, so a

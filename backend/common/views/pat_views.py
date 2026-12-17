@@ -1,6 +1,6 @@
 """Personal Access Token CRUD for programmatic REST API access.
 
-Tokens authenticate scripts, integrations and AI agents against the API under
+Tokens authenticate scripts and integrations against the API under
 ``/api/`` with an ``Authorization: Bearer bcrm_pat_...`` header. A token acts
 AS its owning profile and inherits that user's role, org and RLS scope.
 

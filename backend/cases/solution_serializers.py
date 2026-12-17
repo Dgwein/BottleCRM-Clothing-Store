@@ -106,7 +106,7 @@ class SolutionCreateUpdateSerializer(serializers.ModelSerializer):
         * On update it read the **stored** status, never the incoming one, and
           it only ran when `is_published` was in the body. So the demotion was
           free, `PATCH {"status": "draft"}` on an approved, published article
-          left `is_published` true. Proven the same way. That is the CLAUDE.md
+          left `is_published` true. Proven the same way. That is the intended policy.
           rule about validating the *source* state of a transition rather than
           only its target, in miniature.
 

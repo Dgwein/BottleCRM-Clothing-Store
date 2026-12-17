@@ -1,6 +1,6 @@
 # Web and mobile parity
 
-The tracker the `CLAUDE.md` files point at when a feature ships on one client and not the other. Add a Backlog row when that happens, and say so in the reply.
+The tracker for features available on one client but not the other. Add a Backlog row when that happens, and say so in the reply.
 
 ## History
 

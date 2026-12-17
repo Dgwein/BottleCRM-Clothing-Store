@@ -5,7 +5,7 @@
    *
    * A brand-new org cannot add its first lead through the web UI without this
    * page. `/leads` has always rendered a "New lead" button; nothing was ever
-   * behind it. See CLAUDE.md, "API Validation & Authorization": the checks
+   * behind it. See the API validation and authorization rules: the checks
    * below are a courtesy that saves a round trip, not the rule. The
    * serializer runs again on everything that arrives, and a curl request or a
    * stale build reaches it without ever loading this file.

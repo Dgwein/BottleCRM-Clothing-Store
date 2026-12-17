@@ -101,7 +101,6 @@ nav:
       - Customer portal: api/customer-portal.md
       - Endpoint index: api/endpoint-index.md
   - Integrations:
-      - AI agents: integrations/ai-agents.md
       - Web forms: integrations/web-forms.md
       - Lead capture: features/lead-capture.md
       - Answering leads: features/answering-leads.md

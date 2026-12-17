@@ -1,7 +1,6 @@
 # Management commands
 
-Every command below is BottleCRM's own. The entire `common/management/commands/` package holds
-exactly these five files. Run `uv run python manage.py help` from `backend/` and everything
+Every command below is BottleCRM's own. Run `uv run python manage.py help` from `backend/` and everything
 outside the `[common]` section comes from Django itself or an installed third-party package
 (`django`, `auth`, `contenttypes`, `sessions`, `staticfiles`, `django_ses`, `drf_spectacular`,
 `rest_framework`, `token_blacklist`), none of it is project-specific, so it isn't repeated here.
@@ -13,9 +12,7 @@ stack, `docker compose exec backend python manage.py <command>`).
 Read-only diagnostics for Row-Level Security. None of its three flags modify the database. RLS
 policies are enabled and disabled by Django migrations, calling `get_enable_policy_sql()`, never by
 this command (the module's own docstring says so explicitly). It checks the tables listed in
-`ORG_SCOPED_TABLES` (`common/rls/__init__.py`), which as of this writing has **61 entries**. The
-repository's `CLAUDE.md` still says 24; that figure is out of date, and the count is deliberately
-not repeated anywhere outside `ORG_SCOPED_TABLES` itself so it cannot drift again.
+`ORG_SCOPED_TABLES` (`common/rls/__init__.py`), which as of this writing has **61 entries**.
 
 ```bash
 uv run python manage.py manage_rls --status

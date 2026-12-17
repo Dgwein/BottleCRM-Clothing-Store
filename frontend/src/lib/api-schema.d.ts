@@ -1419,7 +1419,7 @@ export interface paths {
          *        generic table shared by leads, accounts, contacts, deals, cases and
          *        tasks, so this endpoint deleted any attachment in the database
          *        belonging to any organisation, given only its UUID. RLS blocks that
-         *        in a correctly-configured deployment, but per CLAUDE.md the ORM
+         *        in a correctly-configured deployment, but row-level policies mean the ORM
          *        filter is the contract and RLS is the safety net, and the dev role
          *        here is a superuser, so the probe went through.
          *     2. `request.profile == self.object.created_by` compares a `Profile` to

@@ -1,7 +1,7 @@
 """``common.permissions.is_org_admin``: both directions, and no second copy.
 
 This rule existed as ten private functions across the backend, in three
-spellings, and CLAUDE.md is explicit that a permission check has to be proven
+spellings, and permission checks must be proven
 able to return both ``True`` and ``False``. A check that can only answer one
 way is dead either as a gate or as a grant, and nothing about reading it says
 which.

@@ -231,7 +231,7 @@ class OrgUpdateView(APIView):
         reached PostgreSQL as a `DataError` and the caller got a 500 with no
         indication of which field was wrong. The serializer carries the
         model's own `max_length`, which is the whole reason to route through
-        one, per the API Validation rules in CLAUDE.md.
+        one, per the API validation rules.
         """
         org, error = self._org_or_error(request, pk)
         if error:

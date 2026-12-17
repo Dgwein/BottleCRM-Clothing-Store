@@ -6,7 +6,8 @@
    * VALIDATION HERE IS A UX HINT, NOT A RULE. The serializer requires a name and
    * a numeric price and rejects a duplicate SKU within the org; a non-admin is
    * refused outright. curl and the mobile client reach the API without passing
-   * through this page. The view is the trust boundary (see CLAUDE.md).
+   * through this page. The view is the trust boundary (see the API validation
+   * and authorization rules).
    */
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
   import { enhance } from '$app/forms';
