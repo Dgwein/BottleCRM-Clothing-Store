@@ -4,14 +4,11 @@
   import '#lib/v2/styles/v2.css';
   import imgLogo from '#lib/assets/images/logo.png';
   import { Building2, LogOut, Plus, ChevronRight } from '@lucide/svelte';
-  import { enhance } from '$app/forms';
   import type { PageProps } from './$types';
 
   let { data = { orgs: [] } }: PageProps = $props();
   let orgs = $derived(data?.orgs ?? []);
 
-  let loading = $state(false);
-  let selectedOrgId = $state<string | null>(null);
 </script>
 
 <svelte:head>
@@ -40,19 +37,10 @@
           <form
             method="POST"
             action="?/selectOrg"
-            use:enhance={() => {
-              loading = true;
-              selectedOrgId = org.id;
-              return async ({ update }) => {
-                await update();
-                loading = false;
-                selectedOrgId = null;
-              };
-            }}
           >
             <input type="hidden" name="org_id" value={org.id} />
             <input type="hidden" name="org_name" value={org.name} />
-            <button type="submit" class="v2-auth-org" disabled={loading}>
+            <button type="submit" class="v2-auth-org">
               <span class="v2-mark" style="width:30px;height:30px;border-radius:8px;font-size:13px">
                 {org.name?.slice(0, 1)?.toUpperCase() || '?'}
               </span>
@@ -62,11 +50,7 @@
                   {org.role?.toLowerCase() || 'member'}
                 </span>
               </span>
-              {#if loading && selectedOrgId === org.id}
-                <span class="v2-spin"></span>
-              {:else}
-                <ChevronRight />
-              {/if}
+              <ChevronRight />
             </button>
           </form>
         {/each}
