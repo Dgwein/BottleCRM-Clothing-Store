@@ -102,11 +102,16 @@ stop_process() {
 }
 
 start() {
+  local bind_host public_api_url
   [[ -f "$ROOT/backend/.env" ]] || fail "backend/.env is missing"
   [[ -x "$PYTHON" && -x "$GUNICORN" && -x "$CELERY" ]] || fail "backend environment is missing"
   [[ -x "$NODE" && -f "$FRONTEND_BUILD" ]] || fail "Node runtime or frontend build is missing"
   [[ -x "$PG_CTL" && -d "$PGDATA" ]] || fail "isolated PostgreSQL 16 cluster is missing"
   [[ -x "$REDIS_SERVER" && -x "$REDIS_CLI" ]] || fail "isolated Redis runtime is missing"
+  bind_host="$("$PYTHON" -c 'from dotenv import dotenv_values; import sys; print(dotenv_values(sys.argv[1]).get("BOTTLECRM_BIND_HOST", "127.0.0.1"))' "$ROOT/backend/.env")"
+  public_api_url="$("$PYTHON" -c 'from dotenv import dotenv_values; import sys; print(dotenv_values(sys.argv[1]).get("PUBLIC_DJANGO_API_URL", "http://localhost:8000"))' "$ROOT/backend/.env")"
+  [[ "$bind_host" =~ ^[A-Za-z0-9.-]+$ ]] || fail "BOTTLECRM_BIND_HOST is invalid"
+  [[ "$public_api_url" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] || fail "PUBLIC_DJANGO_API_URL is invalid"
   mkdir -p "$RUN_DIR" "$LOG_DIR" "$REDIS_DATA"
 
   if ! "$PG_CTL" -D "$PGDATA" status >/dev/null 2>&1; then
@@ -125,11 +130,11 @@ start() {
   cd "$ROOT/backend"
   "$PYTHON" manage.py migrate --noinput
   "$PYTHON" manage.py collectstatic --noinput
-  start_process backend "$ROOT/backend" "$GUNICORN" crm.wsgi:application --bind 127.0.0.1:8000 --workers 2 --threads 4 --timeout 60
+  start_process backend "$ROOT/backend" "$GUNICORN" crm.wsgi:application --bind "$bind_host:8000" --workers 2 --threads 4 --timeout 60
   start_process worker "$ROOT/backend" "$CELERY" -A crm worker --loglevel=INFO --concurrency=2
   start_process beat "$ROOT/backend" "$CELERY" -A crm beat --loglevel=INFO \
     --pidfile "$RUN_DIR/celerybeat-internal.pid" --schedule "$RUN_DIR/celerybeat-schedule.db"
-  start_process frontend "$ROOT/frontend" env HOST=127.0.0.1 PORT=5181 NODE_ENV=production PUBLIC_DJANGO_API_URL=http://localhost:8000 "$NODE" "$FRONTEND_BUILD"
+  start_process frontend "$ROOT/frontend" env HOST="$bind_host" PORT=5181 NODE_ENV=production PUBLIC_DJANGO_API_URL="$public_api_url" "$NODE" "$FRONTEND_BUILD"
 }
 
 stop() {
