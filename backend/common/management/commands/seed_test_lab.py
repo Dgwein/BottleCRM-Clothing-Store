@@ -26,7 +26,7 @@ class Command(BaseCommand):
             )
 
         # This command is intentionally additive and safe to rerun. The lab reset
-        # itself is an explicit, separate `manage.py flush` operation.
+        # itself is an explicit, separate `manage.py reset_test_lab --yes` operation.
         user, created = User.objects.get_or_create(
             email=TEST_EMAIL,
             defaults={

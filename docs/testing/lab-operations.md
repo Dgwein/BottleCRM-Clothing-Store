@@ -39,7 +39,8 @@ archivos fuente del repositorio.
 
 ```bash
 cd ~/python/CRM-stable/BottleCRM-Clothing-Store-native/backend
-.venv/bin/python manage.py flush --noinput
+.venv/bin/python manage.py reset_test_lab --yes
+.venv/bin/python manage.py migrate --noinput
 .venv/bin/python manage.py seed_test_lab
 cd ..
 ./scripts/native-runtime.sh restart

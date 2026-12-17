@@ -151,3 +151,12 @@ nothing.
 Output uses ✅/❌/⚠️ markers per model and ends with a summary and a suggested next-steps block
 (create a migration, run `makemigrations`/`migrate`): it never modifies the schema itself, only
 data, and only when `--fix` is passed.
+
+## Offline test lab
+
+`reset_test_lab --yes` irreversibly clears every table in the active application schema except
+`django_migrations`, including legacy tables outside Django's model registry. It refuses to run
+unless development mode and debug are enabled and the only magic-link bypass account is
+`fake.email@fake.domain`. It requires the explicit `--yes` flag and creates no backup. Afterward,
+run `migrate --noinput` and `seed_test_lab` to restore the schema metadata and the single fictional
+administrator. See [Lab operations](../testing/lab-operations.md).
