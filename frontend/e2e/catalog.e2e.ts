@@ -20,6 +20,7 @@ type Seed = {
   sold_product_name: string;
   products: number;
   rejected: number;
+  report_dir: string;
 };
 type Kind = '+' | '-';
 
@@ -69,7 +70,7 @@ const SHOTS = option('--shots', 'e2e-screenshots');
 const MAIL = option('--mail-dir', '/tmp/e2e-mail');
 const REPORT = option(
   '--report',
-  fileURLToPath(new URL('../../backend/catalog/tests/mlInfo/', import.meta.url))
+  seed.report_dir
 );
 mkdirSync(SHOTS, { recursive: true });
 
@@ -261,17 +262,17 @@ await step(
   '+',
   'a product page shows its sizes, stock, characteristics and listing',
   async () => {
-    await open(admin, '/invoices/catalog?q=MLM4549556180');
+    await open(admin, '/invoices/catalog?q=MLM100');
     check((await rows(admin)) === 1, 'the listing id finds one product');
-    await submitted(admin, () => click(admin, seed.sold_product_name), 'MLM4549556180');
+    await submitted(admin, () => click(admin, seed.sold_product_name), 'MLM100');
     check(admin.url().endsWith(`/invoices/catalog/${classic}`), 'opened the product page');
     const text = await bodyText(admin);
-    for (const size of ['12 meses', '18 meses', '2A', '3A'])
+    for (const size of ['0-3 meses', '2A'])
       check(text.includes(size), `size ${size}`);
-    check(text.includes('MLM4549556180'), 'the listing id');
-    check(text.includes('Material') && text.includes('Tela'), 'the material characteristic');
+    check(text.includes('MLM100'), 'the listing id');
+    check(text.includes('Material') && text.includes('Algodón'), 'the material characteristic');
     const stock = await admin.$eval(
-      `input[aria-label="Stock of ${variantLabel('18 meses')}"]`,
+      `input[aria-label="Stock of ${variantLabel('0-3 meses')}"]`,
       (i: HTMLInputElement) => i.value
     );
     check(stock === '18', `expected stock 18, saw ${stock}`);
@@ -338,14 +339,14 @@ await step('V9', '+', 'characteristics are edited on the page', async () => {
   await open(admin, `/invoices/catalog/${classic}`);
   await click(admin, 'Edit characteristics');
   const model = 'form[action="?/characteristics"] input[name="attr:model"]';
-  await admin.$eval(model, (i: HTMLInputElement) => (i.value = 'Plim Plim Fiesta'));
+  await admin.$eval(model, (i: HTMLInputElement) => (i.value = 'Example Pattern Fiesta'));
   await submitted(admin, () => click(admin, 'Save characteristics'), 'Saved');
   await open(admin, `/invoices/catalog/${classic}`);
-  check((await bodyText(admin)).includes('Plim Plim Fiesta'), 'the new model is shown');
+  check((await bodyText(admin)).includes('Example Pattern Fiesta'), 'the new model is shown');
   const stored = (await api(`/catalog/products/${classic}/`)).body.attributes.find(
     (a: { code: string }) => a.code === 'model'
   );
-  check(stored.value === 'Plim Plim Fiesta', 'and stored once');
+  check(stored.value === 'Example Pattern Fiesta', 'and stored once');
   return admin;
 });
 
@@ -768,8 +769,8 @@ await step(
       .map((f) => readFileSync(`${MAIL}/${f}`, 'utf8'));
     const mine = sent.find((m) => m.includes('Subject: Catalog preview finished: Mercado Libre'));
     check(mine, `an email was written; saw ${sent.length}`);
-    check(mine?.includes('To: admin@camille.test'), 'to the admin who started it');
-    check(mine?.includes('Rejected rows: 33'), 'with the rejected rows');
+    check(mine?.includes('To: admin@example.test'), 'to the admin who started it');
+    check(mine?.includes(`Rejected rows: ${seed.rejected}`), 'with the rejected rows');
     check(mine?.includes('/invoices/catalog/import/'), 'and a link to the run');
     return admin;
   }

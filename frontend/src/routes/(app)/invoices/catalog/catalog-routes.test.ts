@@ -755,7 +755,7 @@ const RUN = {
   notify: false,
   file_names: { characteristics: 'characteristics.xlsx', prices: 'prices.xlsx' },
   files_kept: true,
-  started_by: 'Camille',
+  started_by: 'Test User',
   error: '',
   created_at: '2026-11-18T10:00:00Z',
   started_at: '2026-11-18T10:00:01Z',

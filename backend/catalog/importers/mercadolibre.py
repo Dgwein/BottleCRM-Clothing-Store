@@ -26,7 +26,7 @@ the active one; when both or neither are active, from the one the channel
 updated last (a `LAST_UPDATED` column, which ML's bulk-edit export does not
 have), and failing that from the one later in the file. The other is ignored
 with a warning. ML's variant labels (`Rojo 12-18 M
-Plim Plim`) can name an axis the characteristics sheet leaves out; that part
+an example pattern label can name an axis the characteristics sheet leaves out; that part
 is recovered as a size when it reads as one and as the design name otherwise,
 so two variants never collapse into one. Re-running an import updates what it
 created before, matched by ML ids, so fixing the org's currency and importing

@@ -1,21 +1,18 @@
-"""Seed an org for the catalog browser tests and print what they need as JSON.
+"""Seed a fictional org and synthetic catalog for browser tests.
 
 Run from backend/ against the database the running backend uses:
 
     uv run python manage.py shell < ../frontend/e2e/catalog-seed.py > /tmp/seed.json
 
-It creates the org "Camille E2E" (currency MXN) with an admin and a member,
-imports the Mercado Libre report in catalog/tests/mlInfo, and puts one variant
-of the classic item MLM4549556180 on an invoice, so the page can show that
-a sold product is not deleted; the account has a contact, for a new invoice.
-Running it again starts the org over.
+It creates an example org with an admin and a member, generates and imports a
+small synthetic channel report, and puts one variant on an invoice so the page
+can show that a sold product is not deleted. Running it again resets the org.
 """
 
 import json
 import sys
 from pathlib import Path
 
-from django.conf import settings
 
 from accounts.models import Account
 from contacts.models import Contact
@@ -24,10 +21,14 @@ from catalog.models import CatalogProduct, Listing
 from common.models import Org, Profile, User
 from common.serializer import OrgAwareRefreshToken
 from common.tasks import clear_rls_context, set_rls_context
+from catalog.tests.tests import mini_sheets, price_rows, write_characteristics, write_prices
 from invoices.models import Invoice, InvoiceLineItem
 
-ORG = "Camille E2E"
-REPORT = Path(settings.BASE_DIR) / "catalog" / "tests" / "mlInfo"
+ORG = "Example E2E Workspace"
+REPORT = Path("/tmp/bottlecrm-e2e-report")
+REPORT.mkdir(parents=True, exist_ok=True)
+characteristics = write_characteristics(REPORT / "characteristics.xlsx", mini_sheets())
+prices = write_prices(REPORT / "prices.xlsx", price_rows())
 
 for old in Org.objects.filter(name=ORG):
     set_rls_context(old.id)
@@ -47,18 +48,18 @@ def person(email, role):
     return {"access": str(token.access_token), "refresh": str(token)}
 
 
-admin = person("admin@camille.test", "ADMIN")
-member = person("member@camille.test", "USER")
+admin = person("admin@example.test", "ADMIN")
+member = person("member@example.test", "USER")
 report = import_mercadolibre(
-    org, REPORT / "characteristics.xlsx", REPORT / "prices.xlsx"
+    org, characteristics, prices
 )
 
 # The classic item; a user-product family has the same title.
-sold = Listing.objects.get(channel__org=org, external_id="MLM4549556180").product
+sold = Listing.objects.get(channel__org=org, external_id="MLM100").product
 variant = sold.variants.order_by("size_sort").first()
-account = Account.objects.create(org=org, name="Boutique Luna")
+account = Account.objects.create(org=org, name="Example Store")
 Contact.objects.create(
-    org=org, first_name="Ana", last_name="Luna", email="ana@camille.test", account=account
+    org=org, first_name="Test", last_name="User", email="user@example.test", account=account
 )
 invoice = Invoice.objects.create(
     org=org, invoice_title="Venta boutique", account=account, currency="MXN"
@@ -84,6 +85,7 @@ sys.stdout.write(
             "sold_product_name": sold.name,
             "products": products,
             "rejected": len(report.rejected),
+            "report_dir": str(REPORT) + "/",
         }
     )
     + "\n"
