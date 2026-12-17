@@ -119,6 +119,7 @@ export const actions: Actions = {
       cookies.set('org', orgId, {
         path: '/',
         sameSite: 'strict',
+        secure: secureCookies,
         maxAge: 60 * 60 * 24 * 365
       });
 

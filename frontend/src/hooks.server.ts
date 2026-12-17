@@ -405,21 +405,6 @@ export const handle = sequence(
       (route) => pathname === route || pathname.startsWith(route + '/')
     );
 
-    if (pathname === '/' || pathname === '/org') {
-      console.info(
-        'CAM_SESSION_TRACE',
-        JSON.stringify({
-          pathname,
-          hasAccessCookie: Boolean(accessToken),
-          hasRefreshCookie: Boolean(refreshToken),
-          hasOrgCookie: Boolean(orgId),
-          tokenValid: Boolean(jwtPayload),
-          tokenMatchesOrg: Boolean(jwtPayload?.org_id && jwtPayload.org_id === orgId),
-          hasLocalOrg: Boolean(event.locals.org)
-        })
-      );
-    }
-
     if (isAuthOnlyRoute) {
       // Auth-only route - require user
       if (!jwtPayload) {
