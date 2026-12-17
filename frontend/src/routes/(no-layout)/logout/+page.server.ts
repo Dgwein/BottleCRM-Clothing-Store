@@ -13,7 +13,14 @@ import * as env from '$app/env/public';
 import { relayHeaders } from '#lib/server/relay.js';
 import type { PageServerLoad } from './$types';
 
-const AUTH_COOKIES = ['jwt_access', 'jwt_refresh', 'org', 'oauth_state', 'oauth_code_verifier'];
+const AUTH_COOKIES = [
+  'jwt_access',
+  'jwt_refresh',
+  'crm_org_context',
+  'org',
+  'oauth_state',
+  'oauth_code_verifier'
+];
 
 export const load: PageServerLoad = async ({
   locals,
@@ -26,7 +33,10 @@ export const load: PageServerLoad = async ({
 
   for (const cookieName of AUTH_COOKIES) {
     if (cookies.get(cookieName)) {
-      cookies.delete(cookieName, { path: '/' });
+      cookies.delete(cookieName, {
+        path: '/',
+        secure: new URL(request.url).protocol === 'https:'
+      });
     }
   }
 

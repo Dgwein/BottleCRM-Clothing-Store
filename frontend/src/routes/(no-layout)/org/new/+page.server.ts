@@ -123,11 +123,11 @@ export const actions: Actions = {
       cookies.delete(SIGNUP_SOURCE_COOKIE, { path: '/' });
 
       // Set org cookie for the newly created org
-      await cookies.set('org', newOrg.id, {
+      await cookies.set('crm_org_context', newOrg.id, {
         path: '/',
         httpOnly: true,
         sameSite: 'strict',
-        secure: env.NODE_ENV === 'production'
+        secure: new URL(request.url).protocol === 'https:'
       });
 
       // Optional industry app, chosen in the "What kind of business is this?"

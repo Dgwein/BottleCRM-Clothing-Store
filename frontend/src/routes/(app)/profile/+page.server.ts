@@ -102,7 +102,7 @@ export const actions: Actions = {
       return fail(apiStatus(err) === 403 ? 403 : 500, { scope: 'switch', message });
     }
 
-    const secure = process.env.NODE_ENV === 'production';
+    const secure = new URL(request.url).protocol === 'https:';
     cookies.set('jwt_access', result.access_token, {
       path: '/',
       httpOnly: true,
@@ -117,9 +117,10 @@ export const actions: Actions = {
       secure,
       maxAge: 60 * 60 * 24 * 365
     });
-    cookies.set('org', orgId, {
+    cookies.set('crm_org_context', orgId, {
       path: '/',
       sameSite: 'strict',
+      secure: new URL(request.url).protocol === 'https:',
       maxAge: 60 * 60 * 24 * 365
     });
 

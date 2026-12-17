@@ -116,7 +116,7 @@ export const actions: Actions = {
       });
 
       // Set org cookie for reference
-      cookies.set('org', orgId, {
+      cookies.set('crm_org_context', orgId, {
         path: '/',
         sameSite: 'strict',
         secure: secureCookies,

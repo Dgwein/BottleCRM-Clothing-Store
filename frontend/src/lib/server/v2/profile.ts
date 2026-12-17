@@ -63,7 +63,7 @@ export async function getProfile({
 }: {
   cookies: Cookies;
 }): Promise<{ profile: OwnProfile; org: { name: string } }> {
-  const currentOrgId = cookies.get('org') || '';
+  const currentOrgId = cookies.get('crm_org_context') || cookies.get('org') || '';
 
   const meCall: Promise<Schemas['ProfileViewResponse']> = apiRequest('/profile/', {}, { cookies });
   const orgCall: Promise<Schemas['OrgListResponse']> = apiRequest('/org/', {}, { cookies });

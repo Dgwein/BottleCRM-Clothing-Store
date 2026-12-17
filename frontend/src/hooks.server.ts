@@ -244,7 +244,9 @@ export const handle = sequence(
     // Reassigned if we rotate below, so later calls hand on the live token rather
     // than the one we just spent.
     let refreshToken = event.cookies.get('jwt_refresh');
-    const orgId = event.cookies.get('org');
+    // The dedicated context cookie avoids collisions with legacy `org` cookies
+    // that may have been issued Secure while the LAN app was served over HTTP.
+    const orgId = event.cookies.get('crm_org_context') || event.cookies.get('org');
 
     let jwtPayload: JWTPayload | null = null;
 
@@ -261,7 +263,7 @@ export const handle = sequence(
             path: '/',
             httpOnly: true,
             sameSite: 'lax',
-            secure: process.env.NODE_ENV === 'production',
+            secure: new URL(event.request.url).protocol === 'https:',
             maxAge: 60 * 60 * 24 // 1 day
           });
           // Persist the rotated refresh token. The one we just spent is
@@ -272,7 +274,7 @@ export const handle = sequence(
               path: '/',
               httpOnly: true,
               sameSite: 'lax',
-              secure: process.env.NODE_ENV === 'production',
+              secure: new URL(event.request.url).protocol === 'https:',
               maxAge: 60 * 60 * 24 * 365 // 1 year
             });
             refreshToken = refreshed.refresh;
@@ -281,9 +283,11 @@ export const handle = sequence(
           jwtPayload = verifyTokenLocally(refreshed.access);
         } else {
           // Refresh failed, clear cookies
-          event.cookies.delete('jwt_access', { path: '/' });
-          event.cookies.delete('jwt_refresh', { path: '/' });
-          event.cookies.delete('org', { path: '/' });
+          const secureCookies = new URL(event.request.url).protocol === 'https:';
+          event.cookies.delete('jwt_access', { path: '/', secure: secureCookies });
+          event.cookies.delete('jwt_refresh', { path: '/', secure: secureCookies });
+          event.cookies.delete('crm_org_context', { path: '/', secure: secureCookies });
+          event.cookies.delete('org', { path: '/', secure: secureCookies });
         }
       }
     }
@@ -301,7 +305,9 @@ export const handle = sequence(
       // Check if org cookie is set and token has org context
       if (orgId && !UUID_RE.test(orgId)) {
         // Invalid org cookie value, clear it
-        event.cookies.delete('org', { path: '/' });
+        const secureCookies = new URL(event.request.url).protocol === 'https:';
+        event.cookies.delete('crm_org_context', { path: '/', secure: secureCookies });
+        event.cookies.delete('org', { path: '/', secure: secureCookies });
       } else if (orgId) {
         const token = accessToken as string;
 
@@ -335,14 +341,14 @@ export const handle = sequence(
               path: '/',
               httpOnly: true,
               sameSite: 'lax',
-              secure: process.env.NODE_ENV === 'production',
+              secure: new URL(event.request.url).protocol === 'https:',
               maxAge: 60 * 60 * 24 // 1 day
             });
             event.cookies.set('jwt_refresh', switchResult.refresh_token, {
               path: '/',
               httpOnly: true,
               sameSite: 'lax',
-              secure: process.env.NODE_ENV === 'production',
+              secure: new URL(event.request.url).protocol === 'https:',
               maxAge: 60 * 60 * 24 * 365 // 1 year
             });
 
@@ -365,7 +371,9 @@ export const handle = sequence(
             };
           } else {
             // Org switch failed, clear org cookie and redirect
-            event.cookies.delete('org', { path: '/' });
+            const secureCookies = new URL(event.request.url).protocol === 'https:';
+            event.cookies.delete('crm_org_context', { path: '/', secure: secureCookies });
+            event.cookies.delete('org', { path: '/', secure: secureCookies });
             throw redirect(303, '/org');
           }
         }
