@@ -175,10 +175,22 @@ status() {
   return "$result"
 }
 
+build_frontend() {
+  local bind_host
+  [[ -f "$ROOT/backend/.env" ]] || fail "backend/.env is missing"
+  bind_host="$("$PYTHON" -c 'from dotenv import dotenv_values; import sys; print(dotenv_values(sys.argv[1]).get("BOTTLECRM_BIND_HOST", "127.0.0.1"))' "$ROOT/backend/.env")"
+  [[ "$bind_host" =~ ^[A-Za-z0-9.-]+$ ]] || fail "BOTTLECRM_BIND_HOST is invalid"
+  cd "$ROOT/frontend"
+  PATH="$TOOLS/node/bin:$TOOLS/pnpm/bin:$PATH" \
+    CAM_FRONTEND_ORIGIN="http://$bind_host:5181" \
+    pnpm run build
+}
+
 case "${1:-}" in
+  build) build_frontend ;;
   start) start ;;
   stop) stop ;;
   restart) stop; start ;;
   status) status ;;
-  *) printf 'Usage: %s {start|stop|restart|status}\n' "$0" >&2; exit 2 ;;
+  *) printf 'Usage: %s {build|start|stop|restart|status}\n' "$0" >&2; exit 2 ;;
 esac

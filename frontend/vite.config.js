@@ -19,6 +19,11 @@ export default defineConfig(({ mode }) => {
       // src/instrumentation.server.ts is picked up because it exists.
       sveltekit({
         adapter: adapter(),
+        // SvelteKit 3 uses the configured origin as the trusted self-origin
+        // for CSRF checks. The isolated LAN deployment sets this at build time.
+        paths: {
+          origin: env.CAM_FRONTEND_ORIGIN || undefined
+        },
         prebundleSvelteLibraries: false,
         version: {
           pollInterval: 60000
